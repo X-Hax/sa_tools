@@ -321,8 +321,8 @@ namespace SA2ObjectDefinitions.Common
 			
 			new PropertySpec("Plane Type", typeof(FighterJetType), "Extended", null, null, (o) => (FighterJetType)((o.Rotation.X & 0xF) > 4 ? 0 : o.Rotation.X & 0xF),
 				(o, v) => { o.Rotation.X &= 0xFFF0; o.Rotation.X |= (byte)(FighterJetType)v; }),
-			new PropertySpec("Bomb Delay", typeof(byte), "Extended", null, null, (o) => ((o.Rotation.X >> 12) & 0xFF),
-				(o, v) => { o.Rotation.X &= 0x00FF; o.Rotation.X |= (byte)v << 12; }),
+			new PropertySpec("Bomb Delay", typeof(byte), "Extended", null, null, (o) => ((o.Rotation.X >> 8) & 0xFF),
+				(o, v) => { o.Rotation.X &= 0x00FF; o.Rotation.X |= (byte)v << 8; }),
 			new PropertySpec("Path ID", typeof(byte), "Extended", null, null, (o) => ((o.Rotation.X >> 4) & 0xF) > 2 ? 0 : (o.Rotation.X >> 4) & 0xF,
 				(o, v) => { o.Rotation.X &= 0xFF0F; o.Rotation.X |= (byte)v << 4; }),
 			new PropertySpec("Trigger Link ID", typeof(byte), "Extended", null, null, (o) => o.Rotation.Y & 0xF,

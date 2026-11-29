@@ -42,7 +42,7 @@ namespace SA2ObjectDefinitions.Common
 		[NonSerialized]
 		protected Sprite textSprite;
 
-		public void DefineSpline(int id, Device dev = null)
+		public void DefineSpline(int id, bool invertX, Device dev = null)
 		{
 			List<FVF_PositionColored> vertList = new List<FVF_PositionColored>();
 			List<short> faceIndexList = new List<short>();
@@ -56,8 +56,8 @@ namespace SA2ObjectDefinitions.Common
 
 			for (int i = 0; i < robotpaths[id].Path.Count - 1; i++) // don't process the last knot
 			{
-				Vector3 thisKnot = new Vector3(robotpaths[id].Path[i].Position.X, robotpaths[id].Path[i].Position.Y, robotpaths[id].Path[i].Position.Z);
-				Vector3 nextKnot = new Vector3(robotpaths[id].Path[i + 1].Position.X, robotpaths[id].Path[i + 1].Position.Y, robotpaths[id].Path[i + 1].Position.Z);
+				Vector3 thisKnot = new Vector3(invertX ? -robotpaths[id].Path[i].Position.X : robotpaths[id].Path[i].Position.X, robotpaths[id].Path[i].Position.Y, robotpaths[id].Path[i].Position.Z);
+				Vector3 nextKnot = new Vector3(invertX ? -robotpaths[id].Path[i + 1].Position.X : robotpaths[id].Path[i + 1].Position.X, robotpaths[id].Path[i + 1].Position.Y, robotpaths[id].Path[i + 1].Position.Z);
 
 				Vector3 directionToNextKnot = Vector3.Normalize(nextKnot - thisKnot);
 				Vector3 perpendicularDirection = Vector3.Cross(directionToNextKnot, up);
@@ -195,17 +195,19 @@ namespace SA2ObjectDefinitions.Common
 
 		public override HitResult CheckHit(SETItem item, Vector3 Near, Vector3 Far, Viewport Viewport, Matrix Projection, Matrix View, MatrixStack transform)
 		{
+			bool invertX = ((item.Rotation.X >> 8) & 0xF) != 0;
+			var newYRot = item.Rotation.Y & 0xFF00 * 0x100;
 			int robotType = (item.Rotation.X & 0xF) > 3 ? 0 : item.Rotation.X & 0xF;
 			int pathType = ((item.Rotation.X >> 12) & 0xF) > 11 ? 0 : (item.Rotation.X >> 12) & 0xF;
 			float triggerX = (float)Math.Truncate(item.Scale.X);
 			float triggerY = (float)Math.Truncate(item.Scale.Y);
 			float triggerZ = (float)Math.Truncate(item.Scale.Z);
 			float radius = (item.Scale.X - (float)Math.Truncate(item.Scale.X)) * 400F;
-			DefineSpline(pathType);
+			DefineSpline(pathType, invertX);
 			HitResult result = HitResult.NoHit;
 			transform.Push();
 			transform.NJTranslate(item.Position);
-			transform.NJRotateY(item.Rotation.Y + 0x4000);
+			transform.NJRotateY(newYRot + 0x4000);
 			result = HitResult.Min(result, pathmodels[robotType].CheckHit(Near, Far, Viewport, Projection, View, transform, pathmeshes[robotType]));
 			result = HitResult.Min(result, pathmesh.CheckHit(Near, Far, Viewport, Projection, View, transform));
 			transform.Pop();
@@ -219,10 +221,12 @@ namespace SA2ObjectDefinitions.Common
 
 		public override List<RenderInfo> Render(SETItem item, Device dev, EditorCamera camera, MatrixStack transform)
 		{
+			bool invertX = ((item.Rotation.X >> 8) & 0xF) != 0;
 			if (texs[0] == null)
 				texs[0] = ObjectHelper.GetTextures("E_PATHKUMITEX", texlists[0], dev);
 			if (texs[1] == null)
 				texs[1] = ObjectHelper.GetTextures("E_PATHKYOKOTEX", texlists[1], dev);
+			var newYRot = item.Rotation.Y & 0x00FF * 0x100;
 			int robotType = (item.Rotation.X & 0xF) > 3 ? 0 : item.Rotation.X & 0xF;
 			int pathType = ((item.Rotation.X >> 12) & 0xF) > 11 ? 0 : (item.Rotation.X >> 12) & 0xF;
 			int texID = robotType > 1 ? 1 : 0;
@@ -230,8 +234,7 @@ namespace SA2ObjectDefinitions.Common
 			float triggerY = (float)Math.Truncate(item.Scale.Y);
 			float triggerZ = (float)Math.Truncate(item.Scale.Z);
 			float radius = (item.Scale.X - (float)Math.Truncate(item.Scale.X)) * 400F;
-			DefineSpline(pathType, dev);
-
+			DefineSpline(pathType, invertX, dev);
 
 			List<RenderInfo> result = new List<RenderInfo>();
 			transform.Push();
@@ -251,7 +254,10 @@ namespace SA2ObjectDefinitions.Common
 			{
 				result.AddRange(pathmodels[robotType].DrawModelTreeInvert(transform, pathmeshes[robotType]));
 			}
-
+			transform.Pop();
+			transform.Push();
+			transform.NJTranslate(item.Position);
+			transform.NJRotateY(newYRot);
 			RenderInfo outputInfo = new RenderInfo(pathmesh, 0, transform.Top, (item.Selected) ? SelectedMaterial : UnSelectedMaterial, null, EditorOptions.RenderFillMode, pathbounds);
 			result.Add(outputInfo);
 			textSprite.Begin(SpriteFlags.AlphaBlend);
@@ -265,7 +271,7 @@ namespace SA2ObjectDefinitions.Common
 				for (int vIndx = 0; vIndx < robotpaths[pathType].Path.Count(); vIndx++)
 				{
 					#region Draw Vertex IDs
-					Vector3 screenCoordinates = viewport.Project(new Vector3(robotpaths[pathType].Path[vIndx].Position.X, robotpaths[pathType].Path[vIndx].Position.Y, robotpaths[pathType].Path[vIndx].Position.Z),
+					Vector3 screenCoordinates = viewport.Project(new Vector3(invertX ? -robotpaths[pathType].Path[vIndx].Position.X : robotpaths[pathType].Path[vIndx].Position.X, robotpaths[pathType].Path[vIndx].Position.Y, robotpaths[pathType].Path[vIndx].Position.Z),
 						projection, view, transform.Top);
 
 					EditorOptions.OnscreenFont.DrawText(textSprite, vIndx.ToString(), (int)screenCoordinates.X, (int)screenCoordinates.Y, System.Drawing.Color.White.ToRawColorBGRA());
@@ -274,12 +280,12 @@ namespace SA2ObjectDefinitions.Common
 					#region Draw Vertex Handles
 					transform.Push();
 
-					transform.NJTranslate(robotpaths[pathType].Path[vIndx].Position.X, robotpaths[pathType].Path[vIndx].Position.Y, robotpaths[pathType].Path[vIndx].Position.Z);
+					transform.NJTranslate(invertX ? -robotpaths[pathType].Path[vIndx].Position.X : robotpaths[pathType].Path[vIndx].Position.X, robotpaths[pathType].Path[vIndx].Position.Y, robotpaths[pathType].Path[vIndx].Position.Z);
 
-					result.Add(new RenderInfo(vertexHandleMesh, 0, transform.Top, UnSelectedMaterial, null, FillMode.Solid, new BoundingSphere(robotpaths[pathType].Path[vIndx].Position.X,
+					result.Add(new RenderInfo(vertexHandleMesh, 0, transform.Top, UnSelectedMaterial, null, FillMode.Solid, new BoundingSphere(invertX ? -robotpaths[pathType].Path[vIndx].Position.X : robotpaths[pathType].Path[vIndx].Position.X,
 						robotpaths[pathType].Path[vIndx].Position.Y, robotpaths[pathType].Path[vIndx].Position.Z, 1f)));
 
-					result.Add(new RenderInfo(vertexHandleMesh, 0, transform.Top, SelectedMaterial, null, FillMode.Wireframe, new BoundingSphere(robotpaths[pathType].Path[vIndx].Position.X,
+					result.Add(new RenderInfo(vertexHandleMesh, 0, transform.Top, SelectedMaterial, null, FillMode.Wireframe, new BoundingSphere(invertX ? -robotpaths[pathType].Path[vIndx].Position.X : robotpaths[pathType].Path[vIndx].Position.X,
 					robotpaths[pathType].Path[vIndx].Position.Y, robotpaths[pathType].Path[vIndx].Position.Z, 1f)));
 					transform.Pop();
 					#endregion
@@ -294,6 +300,7 @@ namespace SA2ObjectDefinitions.Common
 
 		public override List<ModelTransform> GetModels(SETItem item, MatrixStack transform)
 		{
+
 			int robotType = (item.Rotation.X & 0xF) > 3 ? 0 : item.Rotation.X & 0xF;
 			float triggerX = (float)Math.Truncate(item.Scale.X);
 			float triggerY = (float)Math.Truncate(item.Scale.Y);
@@ -315,23 +322,24 @@ namespace SA2ObjectDefinitions.Common
 
 		public override BoundingSphere GetBounds(SETItem item)
 		{
+			bool invertX = ((item.Rotation.X >> 8) & 0xF) != 0;
 			int robotType = (item.Rotation.X & 0xF) > 3 ? 0 : item.Rotation.X & 0xF;
 			int pathType = ((item.Rotation.X >> 12) & 0xF) > 11 ? 0 : (item.Rotation.X >> 12) & 0xF;
 			float triggerX = (float)Math.Truncate(item.Scale.X);
 			float triggerY = (float)Math.Truncate(item.Scale.Y);
 			float triggerZ = (float)Math.Truncate(item.Scale.Z);
 			float radius = (item.Scale.X - (float)Math.Truncate(item.Scale.X)) * 400F;
-			DefineSpline(pathType);
+			DefineSpline(pathType, invertX);
 			MatrixStack transform = new MatrixStack();
 			transform.Push();
 			transform.NJTranslate(item.Position.ToVector3());
 			transform.NJRotateY(item.Rotation.Y);
-			BoundingSphere robotbounds = ObjectHelper.GetModelBounds(pathmodels[robotType], transform);
+			BoundingSphere robotbounds = ObjectHelper.GetModelBounds(pathmodels[robotType], transform, pathbounds.Radius);
 			transform.Pop();
 			transform.Push();
 			transform.NJTranslate(item.Position.X + triggerX, item.Position.Y + triggerY, item.Position.Z + triggerZ);
 			transform.NJScale((radius + 10F) / 10F, (radius + 10F) / 10F, (radius + 10F) / 10F);
-			BoundingSphere triggerbounds = ObjectHelper.GetModelBounds(point, transform);
+			BoundingSphere triggerbounds = ObjectHelper.GetModelBounds(point, transform, pathbounds.Radius);
 			robotbounds = SAModel.Direct3D.Extensions.Merge(robotbounds, triggerbounds);
 			transform.Pop();
 			return SAModel.Direct3D.Extensions.Merge(robotbounds, pathbounds);
@@ -362,6 +370,8 @@ namespace SA2ObjectDefinitions.Common
 				(o, v) => { o.Rotation.X &= 0x0FFF; o.Rotation.X |= (byte)v << 12; }),
 			new PropertySpec("Behavior Flag", typeof(byte), "Extended", null, null, (o) => (o.Rotation.X >> 4) & 0xF,
 				(o, v) => { o.Rotation.X &= 0xFF0F; o.Rotation.X |= (byte)v << 4; }),
+			new PropertySpec("Invert Point X Coordinates", typeof(bool), "Extended", null, null, (o) => Convert.ToBoolean((o.Rotation.X >> 8) & 0xF),
+				(o, v) => { o.Rotation.X &= 0xF0FF; o.Rotation.X |= Convert.ToByte((bool)v) << 8; }),
 			new PropertySpec("Emerald/Item Link ID", typeof(byte), "Extended", null, null, (o) => o.Rotation.Y & 0xFF,
 				(o, v) => { o.Rotation.Y &= 0xFF00; o.Rotation.Y |= (byte)v; }),
 			new PropertySpec("Trigger X Displacement", typeof(float), "Extended", null, null, (o) => (float)Math.Truncate(o.Scale.X), 
