@@ -829,7 +829,10 @@ namespace SAModel.SAMDL
 						model.Attach = new BasicAttach(file, (int)objectaddress, (uint)modelinfo.numericUpDownKey.Value, true);
 						break;
 					case ModelFormat.Chunk:
-						model.Attach = new ChunkAttach(file, (int)objectaddress, (uint)modelinfo.numericUpDownKey.Value);
+						model.Attach = new ChunkAttach(file, (int)objectaddress, (uint)modelinfo.numericUpDownKey.Value, false);
+						break;
+					case ModelFormat.ChaoChunk:
+						model.Attach = new ChunkAttach(file, (int)objectaddress, (uint)modelinfo.numericUpDownKey.Value, true);
 						break;
 					case ModelFormat.GC:
 						model.Attach = new GC.GCAttach(file, (int)objectaddress, (uint)modelinfo.numericUpDownKey.Value);

@@ -128,7 +128,7 @@ namespace SAModel.SAMDL
 			// 
 			comboBoxModelFormat.DropDownStyle = ComboBoxStyle.DropDownList;
 			comboBoxModelFormat.FormattingEnabled = true;
-			comboBoxModelFormat.Items.AddRange(new object[] { "Basic", "Basic+", "Chunk", "Ginja", "XJ" });
+			comboBoxModelFormat.Items.AddRange(new object[] { "Basic", "Basic+", "Chunk", "ChaoChunk", "Ginja", "XJ" });
 			comboBoxModelFormat.Location = new System.Drawing.Point(86, 121);
 			comboBoxModelFormat.Margin = new Padding(4, 3, 4, 3);
 			comboBoxModelFormat.Name = "comboBoxModelFormat";

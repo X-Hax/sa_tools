@@ -30,12 +30,12 @@ namespace SAModel.SAMDL
 					radioButtonSA2BMDL.Checked = true;
 					break;
 				case BinaryModelFileType.EXE:
-					comboBoxModelFormat.SelectedIndex = (filename.ToLowerInvariant().Contains("sonic2")) ? 3 : 1;
+					comboBoxModelFormat.SelectedIndex = (filename.ToLowerInvariant().Contains("sonic2")) ? 4 : 1;
 					checkBoxBigEndian.Checked = false;
 					comboBoxBinaryFileType.SelectedIndex = 0;
 					break;
 				case BinaryModelFileType.DLL:
-					comboBoxModelFormat.SelectedIndex = (filename.ToLowerInvariant().Contains("data")) ? 3 : 1;
+					comboBoxModelFormat.SelectedIndex = (filename.ToLowerInvariant().Contains("data")) ? 4 : 1;
 					checkBoxBigEndian.Checked = false;
 					comboBoxBinaryFileType.SelectedIndex = 1;
 					break;
@@ -69,7 +69,7 @@ namespace SAModel.SAMDL
 					comboBoxBinaryFileType.SelectedIndex = 7;
 					break;
 				case BinaryModelFileType.SA2PCEvent:
-					comboBoxModelFormat.SelectedIndex = 3;
+					comboBoxModelFormat.SelectedIndex = 4;
 					comboBoxBinaryFileType.SelectedIndex = 8;
 					break;
 				default:
@@ -169,7 +169,6 @@ namespace SAModel.SAMDL
 				case "EWALK2MDL":
 				case "SHADOW1MDL":
 				case "SONIC1MDL":
-					return new KeyValuePair<BinaryModelFileType, uint>(BinaryModelFileType.SA2BMDL, 0);
 				case "BKNUCKMDL":
 				case "BROUGEMDL":
 				case "BWALKMDL":
