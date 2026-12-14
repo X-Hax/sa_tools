@@ -2434,18 +2434,11 @@ namespace SAModel
 							writer.WriteLine("START");
 							foreach (KeyValuePair<int, int> item in model.Value.Roll)
 							{
-								if (isNinja2)
-								{
-									string space = "  ";
-									float degree = item.Value / 182.044f;
-									if (degree >= 0)
-										space = space.Remove(space.Length - (degree >= 100F ? 2 : 1));
-									writer.WriteLine("         MKEYA1( " + item.Key + ", " + space + degree.ToNJA() + " ),");
-								}
-								else
-								{
-									writer.WriteLine("         MKEYA1( " + item.Key + ",   " + item.Value.ToString() + " ),");
-								}
+								string space = "  ";
+								float degree = item.Value / 182.044f;
+								if (degree >= 0)
+									space = space.Remove(space.Length - (degree >= 100F ? 2 : 1));
+								writer.WriteLine("         MKEYA1( " + item.Key + ", " + space + degree.ToNJA() + " ),");
 							}
 							writer.WriteLine("END");
 							labels.Add(model.Value.RollName);
@@ -2459,18 +2452,11 @@ namespace SAModel
 							writer.WriteLine("START");
 							foreach (KeyValuePair<int, int> item in model.Value.Angle)
 							{
-								if (isNinja2)
-								{
-									string space = "  ";
-									float degree = item.Value / 182.044f;
-									if (degree >= 0)
-										space = space.Remove(space.Length - (degree >= 100F ? 2 : 1));
-									writer.WriteLine("         MKEYA1( " + item.Key + ", " + space + degree.ToNJA() + " ),");
-								}
-								else
-								{
-									writer.WriteLine("         MKEYA1( " + item.Key + ",   " + item.Value.ToString() + " ),");
-								}
+								string space = "  ";
+								float degree = item.Value / 182.044f;
+								if (degree >= 0)
+									space = space.Remove(space.Length - (degree >= 100F ? 2 : 1));
+								writer.WriteLine("         MKEYA1( " + item.Key + ", " + space + degree.ToNJA() + " ),");
 							}
 							writer.WriteLine("END");
 							labels.Add(model.Value.AngleName);
